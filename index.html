@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedLink Global | International Medical Concierge Service</title>
+    <!-- 引入PayPal官方支付SDK（真实支付核心） -->
+    <script src="https://www.paypal.com/sdk/js?client-id=ASSTDevo2qukP6CnMutwJalludv1x6rTdzkCoPuz95czQHa2v6LRMFh3zZ-3g1zWb9LY3RlOaJTihpou&currency=USD"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* 导航栏样式 */
+        header {
+            background-color: #1a5276;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #f1c40f;
+        }
+
+        /* 主内容区样式 */
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        /* 英雄板块 */
+        .hero {
+            background: linear-gradient(rgba(26, 82, 118, 0.8), rgba(26, 82, 118, 0.8)), 
+                        url('https://images.unsplash.com/photo-1581453904507-626ddb717f14?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 5rem 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #f1c40f;
+            color: #1a5276;
+            padding: 0.8rem 2rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: #f39c12;
+        }
+
+        /* 服务板块 */
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .service-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .service-card h3 {
+            color: #1a5276;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        /* 价格套餐+真实付款板块 */
+        .pricing {
+            margin: 4rem 0;
+            text-align: center;
+        }
+        .pricing h2 {
+            color: #1a5276;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+        .pricing-cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+        }
+        .pricing-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: relative;
+            text-align: left;
+        }
+        .pricing-card.vip {
+            background: #eaf4ff;
+            border: 2px solid #1a5276;
+        }
+        .popular-tag {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            background: #1a5276;
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .pricing-card h3 {
+            color: #2c3e50;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+        }
+        .price {
+            font-size: 2rem;
+            color: #1a5276;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        /* 美元为主的价格标注 */
+        .usd {
+            font-size: 1rem;
+            color: #666;
+            font-weight: normal;
+            margin-left: 0.5rem;
+        }
+        .pricing-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        .features {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+        .features li {
+            margin: 0.8rem 0;
+            color: #333;
+        }
+
+        /* 真实付款表单样式 */
+        .payment-form {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        /* PayPal按钮容器 */
+        .paypal-button-container {
+            width: 100%;
+            margin: 1rem 0;
+        }
+        /* 付款说明 */
+        .payment-note {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.8rem;
+            font-style: italic;
+        }
+
+        /* 医院合作板块 */
+        .hospitals {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            margin-bottom: 3rem;
+        }
+
+        .hospitals h2 {
+            color: #1a5276;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .hospital-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .hospital-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        /* 页脚样式 */
+        footer {
+            background-color: #1a5276;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+
+            .pricing-cards {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header>
+        <div class="header-container">
+            <div class="logo">MedLink Global</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="pages/customer.html">Patient Portal</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#pricing">Pricing & Payment</a></li>
+                    <li><a href="#hospitals">Partner Hospitals</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <!-- 英雄板块 -->
+        <section class="hero">
+            <h1>International Medical Concierge Service</h1>
+            <p>Your trusted partner for accessing world-class medical care in China. We bridge the gap between international patients and top Chinese hospitals, providing seamless medical consultation and accompaniment services.</p>
+            <a href="#pricing" class="btn">Book & Pay Now</a>
+        </section>
+
+        <!-- 服务板块 -->
+        <section id="services" class="services">
+            <div class="service-card">
+                <h3>Medical Consultation</h3>
+                <p>Connect with top specialists from China's leading hospitals for remote or in-person consultations tailored to your medical needs.</p>
+            </div>
+            <div class="service-card">
+                <h3>Hospital Accompaniment</h3>
+                <p>Professional multilingual escorts to assist you throughout your hospital visit, including translation, appointment scheduling, and process guidance.</p>
+            </div>
+            <div class="service-card">
+                <h3>Logistics Support</h3>
+                <p>Comprehensive support including accommodation booking, transportation arrangement, and visa assistance for your medical trip to China.</p>
+            </div>
+            <div class="service-card">
+                <h3>Medical Translation</h3>
+                <p>Accurate translation of medical records, test results, and consultation notes between English, Chinese, and other major languages.</p>
+            </div>
+        </section>
+
+        <!-- 价格套餐+真实PayPal付款板块 -->
+        <section id="pricing" class="pricing">
+            <h2>Service Plans & Secure Payment</h2>
+            <div class="pricing-cards">
+                <!-- 基础套餐（含真实PayPal付款） -->
+                <div class="pricing-card standard">
+                    <h3>Standard Companion Service</h3>
+                    <div class="price">$70 <span class="usd">(≈ ¥500)</span></div>
+                    <p>Basic medical companion service for your hospital visit in China.</p>
+                    <ul class="features">
+                        <li>✅ Waiting at hospital entrance</li>
+                        <li>✅ Companion throughout the entire medical visit</li>
+                        <li>✅ Basic translation support during consultation</li>
+                        <li>✅ Assistance with medication pickup</li>
+                        <li>✅ Post-visit follow-up via our app</li>
+                    </ul>
+
+                    <!-- 真实付款表单（欧美客户信息收集+PayPal付款） -->
+                    <div class="payment-form">
+                        <h4 style="margin-bottom: 1rem; color: #1a5276;">Secure Payment & Booking</h4>
+                        <div class="form-group">
+                            <label for="standard-name">Full Name (as on passport)</label>
+                            <input type="text" id="standard-name" placeholder="John Michael Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="standard-email">Email Address</label>
+                            <input type="email" id="standard-email" placeholder="john.doe@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="standard-phone">Phone Number (WhatsApp available)</label>
+                            <input type="text" id="standard-phone" placeholder="+1 (555) 123-4567" required>
+                        </div>
+                        
+                        <!-- 真实PayPal付款按钮（自动渲染官方按钮） -->
+                        <div class="paypal-button-container" id="paypal-button-standard"></div>
+                        <p class="payment-note">
+                            ✅ Secure payment via PayPal (Visa/Mastercard/Amex accepted)<br>
+                            ✅ No additional fees | ✅ Instant confirmation
+                        </p>
+                    </div>
+                </div>
+
+                <!-- VIP套餐（含真实PayPal付款） -->
+                <div class="pricing-card vip popular">
+                    <div class="popular-tag">POPULAR</div>
+                    <h3>VIP Companion Service</h3>
+                    <div class="price">$280 <span class="usd">(≈ ¥2,000)</span></div>
+                    <p>Premium medical companion service with comprehensive support.</p>
+                    <ul class="features">
+                        <li>✅ All Standard Service benefits</li>
+                        <li>✅ Airport pickup and transfer</li>
+                        <li>✅ Hotel booking assistance</li>
+                        <li>✅ Door-to-door transportation to/from hospital</li>
+                        <li>✅ 24/7 multilingual support</li>
+                        <li>✅ Medical report translation</li>
+                        <li>✅ Medication delivery to hotel</li>
+                    </ul>
+
+                    <!-- 真实付款表单（欧美客户信息收集+PayPal付款） -->
+                    <div class="payment-form">
+                        <h4 style="margin-bottom: 1rem; color: #1a5276;">Secure Payment & Booking</h4>
+                        <div class="form-group">
+                            <label for="vip-name">Full Name (as on passport)</label>
+                            <input type="text" id="vip-name" placeholder="John Michael Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vip-email">Email Address</label>
+                            <input type="email" id="vip-email" placeholder="john.doe@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vip-phone">Phone Number (WhatsApp available)</label>
+                            <input type="text" id="vip-phone" placeholder="+1 (555) 123-4567" required>
+                        </div>
+                        
+                        <!-- 真实PayPal付款按钮（自动渲染官方按钮） -->
+                        <div class="paypal-button-container" id="paypal-button-vip"></div>
+                        <p class="payment-note">
+                            ✅ Secure payment via PayPal (Visa/Mastercard/Amex/Apple Pay accepted)<br>
+                            ✅ No additional fees | ✅ Instant confirmation
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 合作医院板块 -->
+        <section id="hospitals" class="hospitals">
+            <h2>Our Partner Hospitals</h2>
+            <div class="hospital-list">
+                <div class="hospital-item">
+                    <h4>Peking Union Medical College Hospital</h4>
+                    <p>Beijing, China</p>
+                </div>
+                <div class="hospital-item">
+                    <h4>Shanghai Ruijin Hospital</h4>
+                    <p>Shanghai, China</p>
+                </div>
+                <div class="hospital-item">
+                    <h4>West China Hospital</h4>
+                    <p>Chengdu, China</p>
+                </div>
+                <div class="hospital-item">
+                    <h4>Zhongshan Hospital</h4>
+                    <p>Shanghai, China</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-container">
+            <p>&copy; 2026 MedLink Global - International Medical Concierge Service</p>
+            <p>Secure Payment by PayPal | All major credit cards accepted | GDPR Compliant</p>
+        </div>
+    </footer>
+
+    <!-- 真实PayPal付款核心脚本 -->
+    <script>
+        // 初始化PayPal付款按钮（基础套餐 $70）
+        paypal.Buttons({
+            style: {
+                shape: 'rect',
+                color: 'blue',
+                layout: 'vertical',
+                label: 'paypal'
+            },
+            createOrder: function(data, actions) {
+                // 1. 创建付款订单（真实订单逻辑）
+                return actions.order.create({
+                    purchase_units: [{
+                        description: 'Standard Medical Concierge Service',
+                        amount: {
+                            currency_code: 'USD',
+                            value: '70.00'
+                        }
+                    }]
+                });
+            },
+            onApprove: function(data, actions) {
+                // 2. 确认付款并完成订单
+                return actions.order.capture().then(function(details) {
+                    // 3. 付款成功后收集用户信息并提示
+                    const name = document.getElementById('standard-name').value;
+                    const email = document.getElementById('standard-email').value;
+                    const phone = document.getElementById('standard-phone').value;
+                    
+                    // 模拟信息提交（实际项目中可对接后端存储）
+                    console.log('Payment Successful:', details);
+                    console.log('Customer Info:', {name, email, phone});
+                    
+                    // 付款成功提示（欧美客户友好的提示语）
+                    alert(`Thank you ${name}! Your payment of $70 has been processed successfully. 
+We will contact you within 24 hours at ${email} / ${phone} to confirm your medical concierge service.`);
+                    
+                    // 重置表单
+                    document.getElementById('standard-name').value = '';
+                    document.getElementById('standard-email').value = '';
+                    document.getElementById('standard-phone').value = '';
+                });
+            },
+            onError: function(err) {
+                // 付款失败提示
+                alert('Payment failed. Please try again or contact our support team at support@medlinkglobal.com');
+                console.error('PayPal Error:', err);
+            }
+        }).render('#paypal-button-standard'); // 渲染到基础套餐按钮容器
+
+        // 初始化PayPal付款按钮（VIP套餐 $280）
+        paypal.Buttons({
+            style: {
+                shape: 'rect',
+                color: 'gold',
+                layout: 'vertical',
+                label: 'paypal'
+            },
+            createOrder: function(data, actions) {
+                // 1. 创建付款订单（真实订单逻辑）
+                return actions.order.create({
+                    purchase_units: [{
+                        description: 'VIP Medical Concierge Service',
+                        amount: {
+                            currency_code: 'USD',
+                            value: '280.00'
+                        }
+                    }]
+                });
+            },
+            onApprove: function(data, actions) {
+                // 2. 确认付款并完成订单
+                return actions.order.capture().then(function(details) {
+                    // 3. 付款成功后收集用户信息并提示
+                    const name = document.getElementById('vip-name').value;
+                    const email = document.getElementById('vip-email').value;
+                    const phone = document.getElementById('vip-phone').value;
+                    
+                    // 模拟信息提交（实际项目中可对接后端存储）
+                    console.log('Payment Successful:', details);
+                    console.log('Customer Info:', {name, email, phone});
+                    
+                    // 付款成功提示（欧美客户友好的提示语）
+                    alert(`Thank you ${name}! Your VIP payment of $280 has been processed successfully. 
+Our VIP team will contact you within 12 hours at ${email} / ${phone} to confirm your medical concierge service and logistics support.`);
+                    
+                    // 重置表单
+                    document.getElementById('vip-name').value = '';
+                    document.getElementById('vip-email').value = '';
+                    document.getElementById('vip-phone').value = '';
+                });
+            },
+            onError: function(err) {
+                // 付款失败提示
+                alert('Payment failed. Please try again or contact our VIP support team at vip@medlinkglobal.com');
+                console.error('PayPal Error:', err);
+            }
+        }).render('#paypal-button-vip'); // 渲染到VIP套餐按钮容器
+    </script>
+</body>
+</html>
